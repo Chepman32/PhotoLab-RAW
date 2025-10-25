@@ -1,0 +1,44 @@
+# PhotoLab RAW iOS Podfile
+require_relative '../node_modules/react-native/scripts/react_native_pods'
+require_relative '../node_modules/@react-native-community/cli-platform-ios/native_modules'
+
+platform :ios, '13.0'
+install! 'cocoapods', :deterministic_uuids => false
+
+target 'PhotoLabRAW' do
+  config = use_native_modules!
+
+  # Flags change depending on the env values.
+  flags = get_default_flags()
+
+  use_react_native!(
+    :path => config[:reactNativePath],
+    :hermes_enabled => true,
+    :fabric_enabled => flags[:fabric_enabled],
+    :app_path => "#{Pod::Config.instance.installation_root}/.."
+  )
+
+  # Reanimated
+  pod 'RNReanimated', :path => '../node_modules/react-native-reanimated'
+
+  # Skia
+  pod 'react-native-skia', :path => '../node_modules/@shopify/react-native-skia'
+
+  # IAP
+  pod 'RNIap', :path => '../node_modules/react-native-iap'
+
+  # SQLite
+  pod 'WatermelonDB', :path => '../node_modules/@nozbe/watermelondb'
+
+  target 'PhotoLabRAWTests' do
+    inherit! :complete
+  end
+
+  post_install do |installer|
+    react_native_post_install(
+      installer,
+      :mac_catalyst_enabled => false
+    )
+    __apply_Xcode_12_5_M1_post_install_workaround(installer)
+  end
+end
